@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /my-analyses
+Disallow: /analysis/
+Disallow: /api/
+
+Sitemap: https://sitepulse.app/sitemap.xml

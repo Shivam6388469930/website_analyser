@@ -13,34 +13,47 @@ const generateToken = (id) => {
 // @access  Public
 const registerUser = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password } = req.body || {};
+
+    if (!name || typeof name !== 'string' || name.trim().length < 2) {
+      return res.status(400).json({ message: 'Please provide a valid name (at least 2 characters)' });
+    }
+    if (!email || typeof email !== 'string') {
+      return res.status(400).json({ message: 'Please provide a valid email address' });
+    }
+    if (!password || typeof password !== 'string' || password.length < 8) {
+      return res.status(400).json({ message: 'Password must be at least 8 characters long' });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
 
     // Check if user already exists
-    const userExists = await User.findOne({ email });
+    const userExists = await User.findOne({ email: normalizedEmail });
     if (userExists) {
-      return res.status(400).json({ message: 'User already exists' });
+      return res.status(409).json({ message: 'An account with this email already exists' });
     }
 
-    // Create user
+    // Create user (always force 'user' role on public registration)
     const user = await User.create({
-      name,
-      email,
-      password
+      name: name.trim(),
+      email: normalizedEmail,
+      password,
+      role: 'user'
     });
 
-    if (user) {
-      res.status(201).json({
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        token: generateToken(user._id)
-      });
-    } else {
-      res.status(400).json({ message: 'Invalid user data' });
-    }
+    return res.status(201).json({
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      token: generateToken(user._id)
+    });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    if (error.name === 'ValidationError') {
+      const msg = Object.values(error.errors).map((e) => e.message).join(', ');
+      return res.status(400).json({ message: msg });
+    }
+    return res.status(500).json({ message: 'Registration failed. Please try again.' });
   }
 };
 
@@ -49,24 +62,28 @@ const registerUser = async (req, res) => {
 // @access  Public
 const loginUser = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
 
-    // Find user by email
-    const user = await User.findOne({ email }).select('+password');
+    if (!email || typeof email !== 'string' || !password || typeof password !== 'string') {
+      return res.status(400).json({ message: 'Please provide email and password' });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const user = await User.findOne({ email: normalizedEmail }).select('+password');
 
     if (user && (await user.comparePassword(password))) {
-      res.json({
+      return res.json({
         _id: user._id,
         name: user.name,
         email: user.email,
         role: user.role,
         token: generateToken(user._id)
       });
-    } else {
-      res.status(401).json({ message: 'Invalid email or password' });
     }
+
+    return res.status(401).json({ message: 'Invalid email or password' });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    return res.status(500).json({ message: 'Login failed. Please try again.' });
   }
 };
 
@@ -75,7 +92,7 @@ const loginUser = async (req, res) => {
 // @access  Private/Admin
 const getUsers = async (req, res) => {
   try {
-    const users = await User.find({});
+    const users = await User.find({}).select('-password').lean();
     res.json(users);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -87,15 +104,17 @@ const getUsers = async (req, res) => {
 // @access  Private
 const getUserById = async (req, res) => {
   try {
-    const user = await User.findById(req.params.id);
-    
-    if (user) {
-      res.json(user);
-    } else {
-      res.status(404).json({ message: 'User not found' });
+    if (req.params.id !== req.user._id.toString() && req.user.role !== 'admin') {
+      return res.status(403).json({ message: 'Not authorized to view this profile' });
     }
+
+    const user = await User.findById(req.params.id).select('-password');
+    if (user) {
+      return res.json(user);
+    }
+    return res.status(404).json({ message: 'User not found' });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    return res.status(400).json({ message: 'Invalid user ID' });
   }
 };
 
@@ -104,29 +123,38 @@ const getUserById = async (req, res) => {
 // @access  Private
 const updateUser = async (req, res) => {
   try {
-    const user = await User.findById(req.params.id);
-
-    if (user) {
-      user.name = req.body.name || user.name;
-      user.email = req.body.email || user.email;
-      
-      if (req.body.password) {
-        user.password = req.body.password;
-      }
-
-      const updatedUser = await user.save();
-
-      res.json({
-        _id: updatedUser._id,
-        name: updatedUser.name,
-        email: updatedUser.email,
-        role: updatedUser.role
-      });
-    } else {
-      res.status(404).json({ message: 'User not found' });
+    if (req.params.id !== req.user._id.toString() && req.user.role !== 'admin') {
+      return res.status(403).json({ message: 'Not authorized to update this profile' });
     }
+
+    const user = await User.findById(req.params.id);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    if (typeof req.body.name === 'string' && req.body.name.trim().length >= 2) {
+      user.name = req.body.name.trim();
+    }
+    if (typeof req.body.email === 'string' && req.body.email.trim()) {
+      user.email = req.body.email.trim().toLowerCase();
+    }
+    if (req.body.password) {
+      if (typeof req.body.password !== 'string' || req.body.password.length < 8) {
+        return res.status(400).json({ message: 'Password must be at least 8 characters long' });
+      }
+      user.password = req.body.password;
+    }
+
+    const updatedUser = await user.save();
+
+    return res.json({
+      _id: updatedUser._id,
+      name: updatedUser.name,
+      email: updatedUser.email,
+      role: updatedUser.role
+    });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    return res.status(500).json({ message: 'Failed to update profile' });
   }
 };
 

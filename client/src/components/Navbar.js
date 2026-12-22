@@ -1,36 +1,76 @@
-import React, { useContext } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useContext, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 
 const Navbar = () => {
   const { user, logout } = useContext(AuthContext);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const isActive = (path) => location.pathname === path;
+
+  const handleLogout = () => {
+    logout();
+    setMenuOpen(false);
+    navigate('/');
+  };
 
   return (
-    <nav>
-      <ul>
-        <li><Link to="/">Home</Link></li>
-        <li><Link to="/analyze">🔍 Analyze Website</Link></li>
-        {user ? (
-          <>
-            <li><Link to="/my-analyses">My Analyses</Link></li>
-            {/* <li><Link to="/products">Products</Link></li> */}
-            <li>
-              <span style={{ color: '#4CAF50' }}>Welcome, {user.name}</span>
-            </li>
-            <li>
-              <button onClick={logout} className="btn-danger">Logout</button>
-            </li>
-          </>
-        ) : (
-          <>
-            <li><Link to="/login">Login</Link></li>
-            <li><Link to="/register">Register</Link></li>
-          </>
-        )}
-      </ul>
-    </nav>
+    <header className="sp-nav">
+      <div className="sp-nav-inner">
+        <Link to="/" className="sp-brand" onClick={() => setMenuOpen(false)}>
+          <span className="sp-brand-icon" aria-hidden="true">⚡</span>
+          <span>SitePulse</span>
+        </Link>
+
+        <button
+          className="sp-mobile-toggle"
+          onClick={() => setMenuOpen((v) => !v)}
+          aria-label="Toggle navigation menu"
+        >
+          {menuOpen ? '✕' : '☰'}
+        </button>
+
+        <nav className={`sp-nav-links ${menuOpen ? 'open' : ''}`}>
+          <Link to="/" className={`sp-nav-link ${isActive('/') ? 'active' : ''}`} onClick={() => setMenuOpen(false)}>
+            Overview
+          </Link>
+          <Link to="/analyze" className={`sp-nav-link ${isActive('/analyze') ? 'active' : ''}`} onClick={() => setMenuOpen(false)}>
+            Analyze URL
+          </Link>
+          {user && (
+            <Link to="/my-analyses" className={`sp-nav-link ${isActive('/my-analyses') ? 'active' : ''}`} onClick={() => setMenuOpen(false)}>
+              My Reports
+            </Link>
+          )}
+        </nav>
+
+        <div className={`sp-nav-actions ${menuOpen ? 'open' : ''}`}>
+          {user ? (
+            <>
+              <span className="sp-user-chip">
+                <span className="sp-user-avatar">{(user.name || 'U').charAt(0).toUpperCase()}</span>
+                <span>{user.name}</span>
+              </span>
+              <button onClick={handleLogout} className="btn btn-secondary btn-sm">
+                Log out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="btn btn-ghost btn-sm" onClick={() => setMenuOpen(false)}>
+                Sign in
+              </Link>
+              <Link to="/register" className="btn btn-primary btn-sm" onClick={() => setMenuOpen(false)}>
+                Get Started Free
+              </Link>
+            </>
+          )}
+        </div>
+      </div>
+    </header>
   );
 };
 
 export default Navbar;
-

@@ -1,386 +1,27 @@
-// import React, { useState, useEffect, useContext } from 'react';
-// import { useParams, useNavigate } from 'react-router-dom';
-// import axios from 'axios';
-// import { AuthContext } from '../context/AuthContext';
-
-// const AnalysisDetail = () => {
-//   const { id } = useParams();
-//   const navigate = useNavigate();
-//   const { user } = useContext(AuthContext);
-//   const [analysis, setAnalysis] = useState(null);
-//   const [loading, setLoading] = useState(true);
-//   const [error, setError] = useState('');
-
-//   useEffect(() => {
-//   const fetchAnalysis = async () => {
-//     try {
-//       const { data } = await axios.get(`/api/websites/${id}`, {
-//         headers: { Authorization: `Bearer ${user.token}` }
-//       });
-//       setAnalysis(data);
-//       setLoading(false);
-//     } catch (err) {
-//       setError('Failed to fetch analysis details');
-//       setLoading(false);
-//     }
-//   };
-
-//   if (user) {
-//     fetchAnalysis();
-//   }
-// }, [id, user]); // ✅ Warning removed
-
-//   const formatDate = (dateStr) => {
-//     return dateStr ? new Date(dateStr).toLocaleDateString('en-US', {
-//       year: 'numeric', month: 'long', day: 'numeric'
-//     }) : 'N/A';
-//   };
-
-//   if (!user) {
-//     return (
-//       <div className="container" style={{ marginTop: '2rem', textAlign: 'center' }}>
-//         <div className="alert" style={{ background: '#f8d7da', color: '#721c24', padding: '1rem', borderRadius: '8px' }}>
-//           Please login to view analysis details
-//         </div>
-//       </div>
-//     );
-//   }
-
-//   if (loading) return (
-//     <div className="container" style={{ textAlign: 'center', marginTop: '3rem' }}>
-//       <div className="spinner" style={{
-//         border: '4px solid #f3f3f3',
-//         borderTop: '4px solid #4CAF50',
-//         borderRadius: '50%',
-//         width: '40px',
-//         height: '40px',
-//         animation: 'spin 1s linear infinite',
-//         margin: '0 auto'
-//       }}></div>
-//       <p style={{ marginTop: '1rem', color: '#666' }}>Loading analysis...</p>
-//       <style>{`@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }`}</style>
-//     </div>
-//   );
-
-//   if (error) return (
-//     <div className="container" style={{ marginTop: '2rem', textAlign: 'center' }}>
-//       <div className="alert" style={{ background: '#f8d7da', color: '#721c24', padding: '1rem', borderRadius: '8px' }}>
-//         {error}
-//       </div>
-//     </div>
-//   );
-
-//   if (!analysis) return <div className="container">Analysis not found</div>;
-
-//   return (
-//     <div className="container" style={{ maxWidth: '1400px', margin: '2rem auto', fontFamily: 'Segoe UI, sans-serif' }}>
-//       {/* Header */}
-//       <div style={{ textAlign: 'center', marginBottom: '2rem', padding: '1.5rem', background: '#4CAF50', color: 'white', borderRadius: '12px' }}>
-//         <h1 style={{ margin: 0, fontSize: '1.8rem' }}>{analysis.title || 'Website Analysis'}</h1>
-//         <p style={{ margin: '0.5rem 0 0', fontSize: '1.1rem', opacity: 0.9 }}>
-//           <a href={analysis.url} target="_blank" rel="noopener noreferrer" style={{ color: 'white', textDecoration: 'underline' }}>
-//             {analysis.url}
-//           </a>
-//         </p>
-//         <p style={{ margin: '0.5rem 0', fontSize: '0.95rem' }}>
-//           <strong>Status:</strong> <span style={{ color: '#c8f7c5' }}>{analysis.statusCode} OK</span> | 
-//           <strong> Response Time:</strong> {analysis.responseTime}ms | 
-//           <strong> Analyzed:</strong> {new Date(analysis.createdAt).toLocaleString()}
-//         </p>
-//       </div>
-
-//       {/* Grid Layout */}
-//       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
-
-//         {/* Basic Info */}
-//         <div style={{ background: '#f8f9fa', padding: '1.5rem', borderRadius: '12px', border: '1px solid #dee2e6' }}>
-//           <h3 style={{ color: '#27ae60', borderBottom: '2px solid #27ae60', paddingBottom: '0.5rem', marginBottom: '1rem' }}>Basic Info</h3>
-//           <div style={{ fontSize: '0.95rem', lineHeight: '1.7' }}>
-//             <div><strong>Title:</strong> {analysis.title || 'N/A'}</div>
-//             <div><strong>Description:</strong> <span style={{ color: '#555' }}>{analysis.description?.slice(0, 120)}... </span></div>
-//             {analysis.keywords && <div><strong>Keywords:</strong> <em style={{ color: '#666' }}>{analysis.keywords}</em></div>}
-//             {analysis.favicon && (
-//               <div style={{ marginTop: '0.75rem' }}>
-//                 <strong>Favicon:</strong>
-//                 <img src={analysis.favicon} alt="Favicon" style={{ width: '24px', height: '24px', marginLeft: '0.5rem', verticalAlign: 'middle' }} />
-//               </div>
-//             )}
-//           </div>
-//         </div>
-
-//         {/* Domain Info */}
-//         {analysis.domainInfo && (
-//           <div style={{ background: '#f8f9fa', padding: '1.5rem', borderRadius: '12px', border: '1px solid #dee2e6' }}>
-//             <h3 style={{ color: '#8e44ad', borderBottom: '2px solid #8e44ad', paddingBottom: '0.5rem', marginBottom: '1rem' }}>Domain</h3>
-//             <div style={{ fontSize: '0.9rem', lineHeight: '1.6' }}>
-//               <div><strong>Registrar:</strong> {analysis.domainInfo.registrar}</div>
-//               <div><strong>Registered:</strong> {formatDate(analysis.domainInfo.registrationDate)}</div>
-//               <div><strong>Expires:</strong> {formatDate(analysis.domainInfo.expirationDate)}</div>
-//               <div><strong>Country:</strong> {analysis.domainInfo.registrantCountry}</div>
-//             </div>
-//           </div>
-//         )}
-
-//         {/* Server Info */}
-//         {analysis.serverInfo && (
-//           <div style={{ background: '#f8f9fa', padding: '1.5rem', borderRadius: '12px', border: '1px solid #dee2e6' }}>
-//             <h3 style={{ color: '#2980b9', borderBottom: '2px solid #2980b9', paddingBottom: '0.5rem', marginBottom: '1rem' }}>Server</h3>
-//             <div style={{ fontSize: '0.9rem', lineHeight: '1.6' }}>
-//               <div><strong>IP:</strong> {analysis.serverInfo.ipAddress}</div>
-//               <div><strong>Type:</strong> {analysis.serverInfo.serverType}</div>
-//               <div><strong>Hosting:</strong> {analysis.serverInfo.hosting || 'Unknown'}</div>
-//             </div>
-//           </div>
-//         )}
-
-//         {/* Security */}
-//         {analysis.security && (
-//           <div style={{ background: '#f8f9fa', padding: '1.5rem', borderRadius: '12px', border: '1px solid #dee2e6' }}>
-//             <h3 style={{ color: '#c0392b', borderBottom: '2px solid #c0392b', paddingBottom: '0.5rem', marginBottom: '1rem' }}>Security</h3>
-//             <div style={{ fontSize: '0.9rem', lineHeight: '1.6' }}>
-//               <div><strong>SSL:</strong> {analysis.security.hasSSL ? 'Enabled' : 'Disabled'}</div>
-//               {analysis.security.sslDaysRemaining > 0 && (
-//                 <div style={{ color: analysis.security.sslDaysRemaining < 30 ? '#e74c3c' : '#27ae60' }}>
-//                   <strong>Expires in:</strong> {analysis.security.sslDaysRemaining} days
-//                 </div>
-//               )}
-//               <div style={{ marginTop: '0.5rem', fontSize: '0.85rem' }}>
-//                 HSTS | CSP | X-Frame | X-Content-Type
-//               </div>
-//             </div>
-//           </div>
-//         )}
-//       </div>
-
-//       {/* Open Graph */}
-//       {(analysis.ogTitle || analysis.ogDescription || analysis.ogImage) && (
-//         <div style={{ marginBottom: '2rem', padding: '1.5rem', background: '#fff8e1', borderRadius: '12px', border: '1px solid #ffecb3' }}>
-//           <h3 style={{ color: '#f39c12', borderBottom: '2px solid #f39c12', paddingBottom: '0.5rem', marginBottom: '1rem' }}>Social Preview (Open Graph)</h3>
-//           <div style={{ display: 'grid', gap: '1rem', fontSize: '0.95rem' }}>
-//             {analysis.ogTitle && <div><strong>Title:</strong> {analysis.ogTitle}</div>}
-//             {analysis.ogDescription && <div><strong>Description:</strong> {analysis.ogDescription}</div>}
-//             {analysis.ogImage && (
-//               <div>
-//                 <strong>Image:</strong>
-//                 <img src={analysis.ogImage} alt="OG" style={{ maxWidth: '100%', borderRadius: '8px', marginTop: '0.5rem' }} onError={e => e.target.style.display = 'none'} />
-//               </div>
-//             )}
-//           </div>
-//         </div>
-//       )}
-
-//       {/* Technologies */}
-//       {analysis.technologies && analysis.technologies.length > 0 && (
-//         <div style={{ marginBottom: '2rem', padding: '1.5rem', background: '#f0f8ff', borderRadius: '12px', border: '1px solid #b3e0ff' }}>
-//           <h3 style={{ color: '#3498db', borderBottom: '2px solid #3498db', paddingBottom: '0.5rem', marginBottom: '1rem' }}>Technologies</h3>
-//           <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-//             {analysis.technologies.map((tech, i) => (
-//               <span key={i} style={{ background: '#3498db', color: 'white', padding: '0.5rem 1rem', borderRadius: '20px', fontSize: '0.9rem' }}>
-//                 {tech}
-//               </span>
-//             ))}
-//           </div>
-//         </div>
-//       )}
-
-//       {/* Headings */}
-//       {analysis.headings && (analysis.headings.h1?.length > 0 || analysis.headings.h2?.length > 0 || analysis.headings.h3?.length > 0) && (
-//         <div style={{ marginBottom: '2rem', padding: '1.5rem', background: '#f8f9fa', borderRadius: '12px', border: '1px solid #dee2e6' }}>
-//           <h3 style={{ color: '#2c3e50', borderBottom: '2px solid #2c3e50', paddingBottom: '0.5rem', marginBottom: '1rem' }}>Headings</h3>
-//           {analysis.headings.h1?.length > 0 && (
-//             <div><strong>H1:</strong> {analysis.headings.h1.join(', ')}</div>
-//           )}
-//           {analysis.headings.h2?.length > 0 && (
-//             <div style={{ marginTop: '0.5rem' }}>
-//               <strong>H2 ({analysis.headings.h2.length}):</strong>
-//               <ul style={{ columns: 2, margin: '0.5rem 0', paddingLeft: '1.2rem', fontSize: '0.9rem' }}>
-//                 {analysis.headings.h2.slice(0, 10).map((h, i) => <li key={i}>{h}</li>)}
-//                 {analysis.headings.h2.length > 10 && <li style={{ fontStyle: 'italic' }}>+{analysis.headings.h2.length - 10} more</li>}
-//               </ul>
-//             </div>
-//           )}
-//         </div>
-//       )}
-
-//       {/* Images */}
-//       {analysis.images && analysis.images.length > 0 && (
-//         <div style={{ marginBottom: '2rem' }}>
-//           <h3 style={{ color: '#9b59b6', borderBottom: '2px solid #9b59b6', paddingBottom: '0.5rem', marginBottom: '1rem' }}>
-//             Images ({analysis.imageDetails?.total || analysis.images.length})
-//           </h3>
-//           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '1rem' }}>
-//             {analysis.images.slice(0, 24).map((img, i) => {
-//               const src = typeof img === 'string' ? img : img.src;
-//               const alt = typeof img === 'object' ? img.alt : `Image ${i + 1}`;
-//               return (
-//                 <div key={i} style={{ border: '1px solid #ddd', borderRadius: '8px', overflow: 'hidden', background: '#fff' }}>
-//                   <img
-//                     src={src}
-//                     alt={alt}
-//                     loading="lazy"
-//                     style={{ width: '100%', height: '140px', objectFit: 'cover' }}
-//                     onError={e => {
-//                       e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM5OTkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5GYWlsZWQgdG8gbG9hZDwvdGV4dD48L3N2Zz4=';
-//                     }}
-//                   />
-//                   <div style={{ padding: '0.5rem', fontSize: '0.75rem', background: '#f8f9fa', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-//                     {alt}
-//                   </div>
-//                 </div>
-//               );
-//             })}
-//           </div>
-//           {analysis.images.length > 24 && (
-//             <p style={{ textAlign: 'center', color: '#777', fontStyle: 'italic', marginTop: '1rem' }}>
-//               +{analysis.images.length - 24} more images
-//             </p>
-//           )}
-//         </div>
-//       )}
-
-//       {/* Contact & SEO */}
-//       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '2rem' }}>
-//         {/* Contact */}
-//         {(analysis.contactInfo?.phone?.length > 0 || analysis.contactInfo?.email?.length > 0) && (
-//           <div style={{ background: '#e8f5e8', padding: '1.5rem', borderRadius: '12px', border: '1px solid #a8e6a8' }}>
-//             <h3 style={{ color: '#27ae60', borderBottom: '2px solid #27ae60', paddingBottom: '0.5rem', marginBottom: '1rem' }}>Contact</h3>
-//             {analysis.contactInfo.phone?.length > 0 && (
-//               <div>
-//                 <strong>Phone:</strong>
-//                 <ul style={{ margin: '0.5rem 0', paddingLeft: '1.2rem', fontSize: '0.9rem' }}>
-//                   {analysis.contactInfo.phone.map((p, i) => <li key={i}>{p}</li>)}
-//                 </ul>
-//               </div>
-//             )}
-//           </div>
-//         )}
-
-//         {/* SEO */}
-//         {analysis.seo && (
-//           <div style={{ background: '#e3f2fd', padding: '1.5rem', borderRadius: '12px', border: '1px solid #90caf9' }}>
-//             <h3 style={{ color: '#1976d2', borderBottom: '2px solid #1976d2', paddingBottom: '0.5rem', marginBottom: '1rem' }}>SEO</h3>
-//             <div style={{ fontSize: '0.9rem', lineHeight: '1.6' }}>
-//               <div>robots.txt: {analysis.seo.hasRobotsTxt ? 'Found' : 'Missing'}</div>
-//               <div>Sitemap: {analysis.seo.hasSitemap ? 'Found' : 'Missing'}</div>
-//               <div>Canonical: {analysis.seo.canonicalUrl ? 'Yes' : 'No'}</div>
-//             </div>
-//           </div>
-//         )}
-//       </div>
-
-//       {/* Links */}
-//       {analysis.links && analysis.links.length > 0 && (
-//         <div style={{ marginBottom: '2rem', padding: '1.5rem', background: '#f5f5f5', borderRadius: '12px', border: '1px solid #ddd' }}>
-//           <h3 style={{ color: '#e67e22', borderBottom: '2px solid #e67e22', paddingBottom: '0.5rem', marginBottom: '1rem' }}>
-//             External Links ({analysis.links.length})
-//           </h3>
-//           <div style={{ maxHeight: '200px', overflowY: 'auto', fontSize: '0.85rem' }}>
-//             {analysis.links.map((link, i) => (
-//               <div key={i} style={{ marginBottom: '0.4rem' }}>
-//                 <a href={link} target="_blank" rel="noopener noreferrer" style={{ color: '#3498db', wordBreak: 'break-all' }}>
-//                   {link}
-//                 </a>
-//               </div>
-//             ))}
-//             {/* {analysis.links.length > 20 && (
-//               <div style={{ color: '#777', fontStyle: 'italic' }}>+{analysis.links.length - 20} more</div>
-//             )} */}
-//           </div>
-//         </div>
-//       )}
-
-
-//       {analysis.links && analysis.links.length > 0 && (
-//   <div
-//     style={{
-//       marginBottom: '2rem',
-//       padding: '1.5rem',
-//       background: '#f5f5f5',
-//       borderRadius: '12px',
-//       border: '1px solid #ddd',
-//     }}
-//   >
-//     <h3
-//       style={{
-//         color: '#e67e22',
-//         borderBottom: '2px solid #e67e22',
-//         paddingBottom: '0.5rem',
-//         marginBottom: '1rem',
-//       }}
-//     >
-//       External Links ({analysis.links.length})
-//     </h3>
-//     <div
-//       style={{
-//         maxHeight: '200px',
-//         overflowY: 'auto',
-//         display: 'flex',
-//         flexWrap: 'wrap',
-//         gap: '0.5rem',
-//       }}
-//     >
-//    {analysis.links.map((link, i) => {
-//   const domain = link.replace(/^https?:\/\//, '').replace(/\/.*$/, '');
-//   return (
-//     <a
-//       key={i}
-//       href={link}
-//       target="_blank"
-//       rel="noopener noreferrer"
-//       style={{
-//         textDecoration: 'none',
-//         backgroundColor: '#3498db',
-//         color: '#fff',
-//         padding: '0.4rem 0.8rem',
-//         borderRadius: '8px',
-//         fontSize: '0.85rem',
-//         transition: 'background 0.3s',
-//         display: 'inline-block',
-//         marginRight: '0.5rem',
-//         marginBottom: '0.5rem',
-//       }}
-//       onMouseEnter={(e) => (e.target.style.backgroundColor = '#217dbb')}
-//       onMouseLeave={(e) => (e.target.style.backgroundColor = '#3498db')}
-//     >
-//       {domain}
-//     </a>
-//   );
-// })}
-
-//     </div>
-//   </div>
-// )}
-
-
-//       {/* Back Button */}
-//       <div style={{ textAlign: 'center', marginTop: '3rem' }}>
-//         <button
-//           onClick={() => navigate('/my-analyses')}
-//           style={{
-//             padding: '0.75rem 2rem',
-//             background: '#4CAF50',
-//             color: 'white',
-//             border: 'none',
-//             borderRadius: '8px',
-//             fontSize: '1rem',
-//             cursor: 'pointer',
-//             boxShadow: '0 2px 5px rgba(0,0,0,0.1)'
-//           }}
-//         >
-//           Back to My Analyses
-//         </button>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default AnalysisDetail;
-
-
 import React, { useState, useEffect, useContext } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import api, { getErrorMessage } from '../utils/api';
 import { AuthContext } from '../context/AuthContext';
+import ScoreGauge from '../components/ScoreGauge';
+
+const TABS = [
+  { id: 'overview', label: 'Overview & Fixes' },
+  { id: 'seo', label: 'SEO & SERP Preview' },
+  { id: 'security', label: 'Security' },
+  { id: 'performance', label: 'Performance' },
+  { id: 'assets', label: 'Assets & Tech' },
+  { id: 'headers', label: 'Raw Headers' }
+];
+
+const CheckRow = ({ label, ok, value, okText = 'Passed', failText = 'Missing' }) => (
+  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, padding: '11px 0', borderBottom: '1px solid var(--border)' }}>
+    <span style={{ fontSize: '0.88rem', fontWeight: 500, color: '#334155' }}>{label}</span>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, textAlign: 'right' }}>
+      {value && <span className="mono" style={{ fontSize: '0.8rem', color: '#64748b', maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{value}</span>}
+      <span className={`badge ${ok ? 'badge-success' : 'badge-danger'}`}>{ok ? okText : failText}</span>
+    </div>
+  </div>
+);
 
 const AnalysisDetail = () => {
   const { id } = useParams();
@@ -389,405 +30,486 @@ const AnalysisDetail = () => {
   const [analysis, setAnalysis] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [activeTab, setActiveTab] = useState('overview');
+  const [issueFilter, setIssueFilter] = useState('all');
 
   useEffect(() => {
     const fetchAnalysis = async () => {
       try {
-        const { data } = await axios.get(`https://website-analyser-1.onrender.com/api/websites/${id}`, {
-          headers: { Authorization: `Bearer ${user.token}` }
-        });
+        const { data } = await api.get(`/api/websites/${id}`);
         setAnalysis(data);
-        setLoading(false);
       } catch (err) {
-        setError('Failed to fetch analysis details');
+        setError(getErrorMessage(err, 'Failed to load analysis report.'));
+      } finally {
         setLoading(false);
       }
     };
 
-    if (user) {
-      fetchAnalysis();
-    }
+    if (user) fetchAnalysis();
+    else setLoading(false);
   }, [id, user]);
 
-  const formatDate = (dateStr) => {
-    return dateStr ? new Date(dateStr).toLocaleDateString('en-US', {
-      year: 'numeric', month: 'long', day: 'numeric'
-    }) : 'N/A';
+  const handleExportJSON = async () => {
+    try {
+      const response = await api.get(`/api/websites/${id}/export`, { responseType: 'blob' });
+      const url = window.URL.createObjectURL(new Blob([response.data], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sitepulse_report_${id}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      alert(getErrorMessage(err, 'Failed to export JSON report.'));
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!window.confirm('Delete this audit report?')) return;
+    try {
+      await api.delete(`/api/websites/${id}`);
+      navigate('/my-analyses');
+    } catch (err) {
+      alert(getErrorMessage(err, 'Failed to delete analysis.'));
+    }
   };
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <div className="bg-white rounded-lg shadow-sm border border-red-200 p-6 max-w-md w-full">
-          <div className="flex items-center gap-3 text-red-600 mb-3">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m0 0v2m0-2h2m-2 0H9m3-3V9m0 6v2m0 0h2m-2 0H9m3-3h6m-6 0H6" />
-            </svg>
-            <h3 className="font-semibold">Authentication Required</h3>
-          </div>
-          <p className="text-gray-600">Please login to view analysis details</p>
-        </div>
+      <div className="container" style={{ paddingTop: 48 }}>
+        <div className="alert alert-info">Please sign in to view analysis details.</div>
       </div>
     );
   }
 
-  if (loading) return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      <div className="text-center">
-        <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-green-600"></div>
-        <p className="mt-4 text-gray-600">Loading analysis data...</p>
+  if (loading) {
+    return (
+      <div className="sp-loader-wrap">
+        <div className="sp-spinner" />
+        <span>Loading full audit report...</span>
       </div>
-    </div>
-  );
+    );
+  }
 
-  if (error) return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg shadow-sm border border-red-200 p-6 max-w-md w-full">
-        <div className="flex items-center gap-3 text-red-600 mb-3">
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <h3 className="font-semibold">Error</h3>
-        </div>
-        <p className="text-gray-600">{error}</p>
+  if (error || !analysis) {
+    return (
+      <div className="container" style={{ paddingTop: 48 }}>
+        <div className="alert alert-error">{error || 'Analysis report not found.'}</div>
+        <Link to="/my-analyses" className="btn btn-secondary">← Back to My Reports</Link>
       </div>
-    </div>
-  );
+    );
+  }
 
-  if (!analysis) return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      <div className="text-center">
-        <svg className="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <p className="text-gray-500">Analysis not found</p>
-      </div>
-    </div>
-  );
+  const scores = analysis.scores || { overall: 0, seo: 0, security: 0, performance: 0, accessibility: 0, grade: '-' };
+  const seo = analysis.seo || {};
+  const sec = analysis.security || {};
+  const sh = sec.securityHeaders || {};
+  const perf = analysis.performance || {};
+  const issues = analysis.issues || [];
+  const filteredIssues = issueFilter === 'all' ? issues : issues.filter((i) => i.type === issueFilter);
+
+  const serpTitle = analysis.title || 'Untitled Page';
+  const serpDesc = analysis.description || 'No meta description provided. Search engines will generate a snippet from page content.';
+  const og = seo.openGraph || {};
+  const tw = seo.twitterCard || {};
+  const rawHeaders = analysis.httpHeaders?.allHeaders || {};
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        
-        {/* Header Section */}
-        <div className="bg-gradient-to-r from-green-600 to-green-700 rounded-xl shadow-lg overflow-hidden mb-8">
-          <div className="px-6 py-8 sm:px-8">
-            <div className="flex items-start justify-between flex-wrap gap-4">
-              <div className="flex-1">
-                <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">
-                  {analysis.title || 'Website Analysis Report'}
-                </h1>
-                <a 
-                  href={analysis.url} 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="text-green-100 hover:text-white transition-colors inline-flex items-center gap-2"
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                  </svg>
-                  {analysis.url}
-                </a>
-              </div>
-              <div className="bg-white/10 rounded-lg px-4 py-2 backdrop-blur-sm">
-                <div className="text-sm text-green-100">Status</div>
-                <div className="text-white font-semibold">
-                  {analysis.statusCode === 200 ? '✓ Healthy' : `${analysis.statusCode}`}
-                </div>
-              </div>
-            </div>
-            
-            <div className="mt-6 flex flex-wrap gap-6 text-sm text-green-100">
-              <div className="flex items-center gap-2">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-                <span>Response: {analysis.responseTime}ms</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-                <span>Analyzed: {new Date(analysis.createdAt).toLocaleString()}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <div className="bg-white rounded-lg shadow-sm p-6 border border-gray-100">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-gray-500 text-sm">Total Images</p>
-                <p className="text-2xl font-bold text-gray-900">{analysis.imageDetails?.total || analysis.images?.length || 0}</p>
-              </div>
-              <div className="bg-blue-100 rounded-full p-3">
-                <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-              </div>
-            </div>
-          </div>
-          
-          <div className="bg-white rounded-lg shadow-sm p-6 border border-gray-100">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-gray-500 text-sm">External Links</p>
-                <p className="text-2xl font-bold text-gray-900">{analysis.links?.length || 0}</p>
-              </div>
-              <div className="bg-purple-100 rounded-full p-3">
-                <svg className="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.102m1.102-4.768a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.102 1.102" />
-                </svg>
-              </div>
-            </div>
-          </div>
-          
-          <div className="bg-white rounded-lg shadow-sm p-6 border border-gray-100">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-gray-500 text-sm">Technologies</p>
-                <p className="text-2xl font-bold text-gray-900">{analysis.technologies?.length || 0}</p>
-              </div>
-              <div className="bg-orange-100 rounded-full p-3">
-                <svg className="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-                </svg>
-              </div>
-            </div>
-          </div>
-          
-          <div className="bg-white rounded-lg shadow-sm p-6 border border-gray-100">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-gray-500 text-sm">SSL Status</p>
-                <p className="text-2xl font-bold text-gray-900">
-                  {analysis.security?.hasSSL ? (
-                    <span className="text-green-600">Enabled</span>
-                  ) : (
-                    <span className="text-red-600">Disabled</span>
-                  )}
-                </p>
-              </div>
-              <div className={`rounded-full p-3 ${analysis.security?.hasSSL ? 'bg-green-100' : 'bg-red-100'}`}>
-                <svg className={`w-6 h-6 ${analysis.security?.hasSSL ? 'text-green-600' : 'text-red-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-          
-          {/* Basic Info Card */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-            <div className="border-b border-gray-200 bg-gray-50 px-6 py-4">
-              <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                Basic Information
-              </h3>
-            </div>
-            <div className="p-6 space-y-3">
-              <div className="flex flex-wrap">
-                <span className="w-32 text-gray-500 text-sm">Title</span>
-                <span className="flex-1 text-gray-900 font-medium">{analysis.title || 'N/A'}</span>
-              </div>
-              <div className="flex flex-wrap">
-                <span className="w-32 text-gray-500 text-sm">Description</span>
-                <span className="flex-1 text-gray-600">{analysis.description?.slice(0, 150)}...</span>
-              </div>
-              {analysis.keywords && (
-                <div className="flex flex-wrap">
-                  <span className="w-32 text-gray-500 text-sm">Keywords</span>
-                  <span className="flex-1 text-gray-600">{analysis.keywords}</span>
-                </div>
-              )}
-              {analysis.favicon && (
-                <div className="flex flex-wrap items-center">
-                  <span className="w-32 text-gray-500 text-sm">Favicon</span>
-                  <img src={analysis.favicon} alt="Favicon" className="w-6 h-6 rounded" />
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Domain Info Card */}
-          {analysis.domainInfo && (
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-              <div className="border-b border-gray-200 bg-gray-50 px-6 py-4">
-                <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                  <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  Domain Information
-                </h3>
-              </div>
-              <div className="p-6 space-y-3">
-                <div className="flex flex-wrap">
-                  <span className="w-32 text-gray-500 text-sm">Registrar</span>
-                  <span className="flex-1 text-gray-900">{analysis.domainInfo.registrar || 'N/A'}</span>
-                </div>
-                <div className="flex flex-wrap">
-                  <span className="w-32 text-gray-500 text-sm">Registered</span>
-                  <span className="flex-1 text-gray-900">{formatDate(analysis.domainInfo.registrationDate)}</span>
-                </div>
-                <div className="flex flex-wrap">
-                  <span className="w-32 text-gray-500 text-sm">Expires</span>
-                  <span className="flex-1 text-gray-900">{formatDate(analysis.domainInfo.expirationDate)}</span>
-                </div>
-                <div className="flex flex-wrap">
-                  <span className="w-32 text-gray-500 text-sm">Country</span>
-                  <span className="flex-1 text-gray-900">{analysis.domainInfo.registrantCountry || 'N/A'}</span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Server Info Card */}
-          {analysis.serverInfo && (
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-              <div className="border-b border-gray-200 bg-gray-50 px-6 py-4">
-                <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                  <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
-                  </svg>
-                  Server Information
-                </h3>
-              </div>
-              <div className="p-6 space-y-3">
-                <div className="flex flex-wrap">
-                  <span className="w-32 text-gray-500 text-sm">IP Address</span>
-                  <span className="flex-1 text-gray-900 font-mono text-sm">{analysis.serverInfo.ipAddress}</span>
-                </div>
-                <div className="flex flex-wrap">
-                  <span className="w-32 text-gray-500 text-sm">Server Type</span>
-                  <span className="flex-1 text-gray-900">{analysis.serverInfo.serverType || 'N/A'}</span>
-                </div>
-                <div className="flex flex-wrap">
-                  <span className="w-32 text-gray-500 text-sm">Hosting Provider</span>
-                  <span className="flex-1 text-gray-900">{analysis.serverInfo.hosting || 'Unknown'}</span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Security Card */}
-          {analysis.security && (
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-              <div className="border-b border-gray-200 bg-gray-50 px-6 py-4">
-                <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                  <svg className="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                  </svg>
-                  Security
-                </h3>
-              </div>
-              <div className="p-6 space-y-3">
-                <div className="flex flex-wrap items-center">
-                  <span className="w-32 text-gray-500 text-sm">SSL Certificate</span>
-                  <span className={`inline-flex px-2 py-1 rounded-full text-xs font-medium ${analysis.security.hasSSL ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-                    {analysis.security.hasSSL ? '✓ Enabled' : '✗ Disabled'}
-                  </span>
-                </div>
-                {analysis.security.sslDaysRemaining > 0 && (
-                  <div className="flex flex-wrap">
-                    <span className="w-32 text-gray-500 text-sm">SSL Expires In</span>
-                    <span className={`font-medium ${analysis.security.sslDaysRemaining < 30 ? 'text-red-600' : 'text-green-600'}`}>
-                      {analysis.security.sslDaysRemaining} days
-                    </span>
-                  </div>
-                )}
-                <div className="pt-2">
-                  <div className="text-xs text-gray-400">Security Headers</div>
-                  <div className="flex flex-wrap gap-2 mt-2">
-                    <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">HSTS</span>
-                    <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">CSP</span>
-                    <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">X-Frame-Options</span>
-                    <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">X-Content-Type</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Technologies Section */}
-        {analysis.technologies && analysis.technologies.length > 0 && (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 mb-8 overflow-hidden">
-            <div className="border-b border-gray-200 bg-gray-50 px-6 py-4">
-              <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                <svg className="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-                </svg>
-                Technologies Detected
-              </h3>
-            </div>
-            <div className="p-6">
-              <div className="flex flex-wrap gap-2">
-                {analysis.technologies.map((tech, i) => (
-                  <span key={i} className="bg-gradient-to-r from-indigo-50 to-indigo-100 text-indigo-700 px-3 py-1.5 rounded-lg text-sm font-medium">
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* SEO Section */}
-        {analysis.seo && (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 mb-8 overflow-hidden">
-            <div className="border-b border-gray-200 bg-gray-50 px-6 py-4">
-              <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-                SEO Analysis
-              </h3>
-            </div>
-            <div className="p-6">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                  <span className="text-gray-600">Robots.txt</span>
-                  <span className={`font-semibold ${analysis.seo.hasRobotsTxt ? 'text-green-600' : 'text-red-600'}`}>
-                    {analysis.seo.hasRobotsTxt ? 'Found' : 'Missing'}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                  <span className="text-gray-600">Sitemap</span>
-                  <span className={`font-semibold ${analysis.seo.hasSitemap ? 'text-green-600' : 'text-red-600'}`}>
-                    {analysis.seo.hasSitemap ? 'Found' : 'Missing'}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                  <span className="text-gray-600">Canonical URL</span>
-                  <span className={`font-semibold ${analysis.seo.canonicalUrl ? 'text-green-600' : 'text-orange-600'}`}>
-                    {analysis.seo.canonicalUrl ? 'Present' : 'Not Set'}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Back Button */}
-        <div className="text-center pt-6 border-t border-gray-200">
-          <button
-            onClick={() => navigate('/my-analyses')}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors shadow-sm"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            Back to My Analyses
-          </button>
+    <div className="container" style={{ paddingTop: 28, paddingBottom: 56 }}>
+      {/* Breadcrumb & Actions */}
+      <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 18 }}>
+        <Link to="/my-analyses" className="btn btn-ghost btn-sm">← Back to My Reports</Link>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <Link to={`/analyze?url=${encodeURIComponent(analysis.url)}`} className="btn btn-secondary btn-sm">↻ Re-analyze</Link>
+          <button onClick={handleExportJSON} className="btn btn-secondary btn-sm">⬇ Export JSON</button>
+          <button onClick={() => window.print()} className="btn btn-secondary btn-sm">🖨 Print / PDF</button>
+          <button onClick={handleDelete} className="btn btn-danger btn-sm">Delete</button>
         </div>
       </div>
+
+      {/* Hero Summary Card */}
+      <div className="card" style={{ padding: 26, marginBottom: 22 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16, marginBottom: 22 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0 }}>
+            {analysis.favicon && (
+              <img
+                src={analysis.favicon}
+                alt=""
+                style={{ width: 44, height: 44, borderRadius: 10, border: '1px solid var(--border)', objectFit: 'contain', background: '#fff' }}
+                onError={(e) => { e.target.style.display = 'none'; }}
+              />
+            )}
+            <div style={{ minWidth: 0 }}>
+              <h1 style={{ fontSize: '1.45rem', fontWeight: 800, letterSpacing: '-0.02em', marginBottom: 3 }}>
+                {analysis.title || 'Website Audit Report'}
+              </h1>
+              <a
+                href={analysis.finalUrl || analysis.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mono"
+                style={{ fontSize: '0.84rem', color: 'var(--brand)', wordBreak: 'break-all' }}
+              >
+                {analysis.finalUrl || analysis.url}
+              </a>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            <span className="badge badge-success">HTTP {analysis.statusCode}</span>
+            <span className="badge badge-info">{analysis.responseTime}ms TTFB</span>
+            <span className={`badge ${sec.hasSSL ? 'badge-success' : 'badge-danger'}`}>
+              {sec.hasSSL ? '🔒 HTTPS / SSL Valid' : '⚠ SSL Invalid'}
+            </span>
+            <span className="badge badge-neutral">
+              {new Date(analysis.createdAt).toLocaleString()}
+            </span>
+          </div>
+        </div>
+
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
+            gap: 18,
+            padding: '20px 12px',
+            background: '#f8fafc',
+            borderRadius: 12,
+            border: '1px solid var(--border)'
+          }}
+        >
+          <ScoreGauge score={scores.overall} label="Overall Health" subtitle={`Grade ${scores.grade}`} size={108} strokeWidth={9} />
+          <ScoreGauge score={scores.seo} label="SEO" size={88} strokeWidth={7} />
+          <ScoreGauge score={scores.security} label="Security" size={88} strokeWidth={7} />
+          <ScoreGauge score={scores.performance} label="Performance" size={88} strokeWidth={7} />
+          <ScoreGauge score={scores.accessibility} label="Accessibility" size={88} strokeWidth={7} />
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="sp-tabs no-print" role="tablist">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            role="tab"
+            aria-selected={activeTab === t.id}
+            className={`sp-tab ${activeTab === t.id ? 'active' : ''}`}
+            onClick={() => setActiveTab(t.id)}
+          >
+            {t.label}
+            {t.id === 'overview' && issues.length > 0 && (
+              <span className="badge badge-neutral" style={{ marginLeft: 6 }}>{issues.length}</span>
+            )}
+          </button>
+        ))}
+      </div>
+
+      {/* TAB: OVERVIEW & FIXES */}
+      {activeTab === 'overview' && (
+        <div className="card" style={{ padding: 24 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 18 }}>
+            <h2 style={{ fontSize: '1.15rem', fontWeight: 700 }}>Issues &amp; Actionable Recommendations</h2>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              {['all', 'critical', 'warning', 'info'].map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setIssueFilter(f)}
+                  className={`btn btn-sm ${issueFilter === f ? 'btn-primary' : 'btn-secondary'}`}
+                  style={{ textTransform: 'capitalize' }}
+                >
+                  {f} ({f === 'all' ? issues.length : issues.filter((i) => i.type === f).length})
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {filteredIssues.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: 36, color: '#059669', fontWeight: 600 }}>
+              ✓ No issues in this category. Great work!
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {filteredIssues.map((issue, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    padding: '14px 16px',
+                    borderRadius: 10,
+                    border: '1px solid var(--border)',
+                    borderLeft: `4px solid ${issue.type === 'critical' ? '#dc2626' : issue.type === 'warning' ? '#d97706' : '#0284c7'}`,
+                    background: '#fafbfc'
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginBottom: 6 }}>
+                    <strong style={{ fontSize: '0.96rem', color: '#0f172a' }}>{issue.title || issue.message}</strong>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <span className="badge badge-neutral">{issue.category}</span>
+                      {issue.impact && <span className="badge badge-brand">{issue.impact} impact</span>}
+                      <span className={`badge ${issue.type === 'critical' ? 'badge-danger' : issue.type === 'warning' ? 'badge-warning' : 'badge-info'}`}>
+                        {issue.type}
+                      </span>
+                    </div>
+                  </div>
+                  <p style={{ fontSize: '0.88rem', color: '#475569', marginBottom: issue.recommendation ? 6 : 0 }}>{issue.message}</p>
+                  {issue.recommendation && (
+                    <p style={{ fontSize: '0.86rem', color: '#0f172a', background: '#eef2ff', padding: '8px 12px', borderRadius: 8 }}>
+                      <strong>How to fix:</strong> {issue.recommendation}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB: SEO & SERP PREVIEW */}
+      {activeTab === 'seo' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <div className="grid-2">
+            {/* Google SERP Preview */}
+            <div className="card" style={{ padding: 24 }}>
+              <h3 style={{ fontSize: '0.95rem', fontWeight: 700, marginBottom: 14 }}>Google Search Preview</h3>
+              <div style={{ padding: 16, borderRadius: 10, border: '1px solid var(--border)', background: '#fff' }}>
+                <div style={{ fontSize: '0.78rem', color: '#4d5156', marginBottom: 4 }}>{analysis.finalUrl || analysis.url}</div>
+                <div style={{ fontSize: '1.15rem', color: '#1a0dab', fontWeight: 500, marginBottom: 4, lineHeight: 1.3 }}>
+                  {serpTitle.slice(0, 62)}{serpTitle.length > 62 ? '...' : ''}
+                </div>
+                <div style={{ fontSize: '0.85rem', color: '#4d5156', lineHeight: 1.45 }}>
+                  {serpDesc.slice(0, 160)}{serpDesc.length > 160 ? '...' : ''}
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: 16, marginTop: 12, fontSize: '0.78rem', color: '#64748b' }}>
+                <span>Title: <strong>{serpTitle.length}</strong> chars (opt 30–60)</span>
+                <span>Desc: <strong>{(analysis.description || '').length}</strong> chars (opt 120–160)</span>
+              </div>
+            </div>
+
+            {/* Social Share Card Preview */}
+            <div className="card" style={{ padding: 24 }}>
+              <h3 style={{ fontSize: '0.95rem', fontWeight: 700, marginBottom: 14 }}>Social Share Preview (Open Graph)</h3>
+              <div style={{ borderRadius: 10, border: '1px solid var(--border)', overflow: 'hidden', background: '#fff' }}>
+                {(og.image || tw.image) ? (
+                  <img
+                    src={og.image || tw.image}
+                    alt="Social preview"
+                    style={{ width: '100%', height: 150, objectFit: 'cover', display: 'block', background: '#f1f5f9' }}
+                    onError={(e) => { e.target.style.display = 'none'; }}
+                  />
+                ) : (
+                  <div style={{ height: 100, background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94a3b8', fontSize: '0.84rem' }}>
+                    No og:image set
+                  </div>
+                )}
+                <div style={{ padding: 12 }}>
+                  <div style={{ fontSize: '0.7rem', textTransform: 'uppercase', color: '#64748b', marginBottom: 2 }}>
+                    {og.siteName || (() => { try { return new URL(analysis.url).hostname; } catch { return analysis.url; } })()}
+                  </div>
+                  <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#0f172a', marginBottom: 2 }}>{og.title || tw.title || serpTitle}</div>
+                  <div style={{ fontSize: '0.8rem', color: '#64748b' }}>{(og.description || tw.description || serpDesc).slice(0, 100)}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid-2">
+            {/* Core SEO Signals */}
+            <div className="card" style={{ padding: 24 }}>
+              <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: 10 }}>Technical SEO Signals</h3>
+              <CheckRow label="Meta Title" ok={Boolean(analysis.title)} value={`${(analysis.title || '').length} chars`} />
+              <CheckRow label="Meta Description" ok={Boolean(analysis.description)} value={`${(analysis.description || '').length} chars`} />
+              <CheckRow label="Canonical URL" ok={Boolean(seo.canonicalUrl)} value={seo.canonicalUrl} />
+              <CheckRow label="Indexable (meta robots)" ok={seo.isIndexable !== false} value={seo.metaRobots || 'default (index, follow)'} />
+              <CheckRow label="robots.txt" ok={Boolean(seo.hasRobotsTxt)} value={seo.robotsTxtInfo?.hasSitemapDirective ? 'Links sitemap' : ''} />
+              <CheckRow label="sitemap.xml" ok={Boolean(seo.hasSitemap)} value={seo.sitemapUrlCount ? `${seo.sitemapUrlCount} URLs` : ''} />
+              <CheckRow label="Viewport (Mobile)" ok={Boolean(seo.viewport)} value={seo.viewport} />
+              <CheckRow label="HTML lang attribute" ok={Boolean(seo.language)} value={seo.language} />
+              <CheckRow label="JSON-LD Structured Data" ok={Boolean(seo.structuredData?.present)} value={(seo.structuredData?.types || []).join(', ')} />
+            </div>
+
+            {/* Headings & Top Keywords */}
+            <div className="card" style={{ padding: 24 }}>
+              <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: 12 }}>Heading Hierarchy &amp; Top Keywords</h3>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 18 }}>
+                <span className={`badge ${seo.headingAudit?.h1Count === 1 ? 'badge-success' : 'badge-warning'}`}>H1: {seo.headingAudit?.h1Count ?? (analysis.headings?.h1?.length || 0)}</span>
+                <span className="badge badge-neutral">H2: {seo.headingAudit?.h2Count ?? (analysis.headings?.h2?.length || 0)}</span>
+                <span className="badge badge-neutral">H3: {seo.headingAudit?.h3Count ?? (analysis.headings?.h3?.length || 0)}</span>
+                <span className="badge badge-neutral">H4: {analysis.headings?.h4Count || 0}</span>
+              </div>
+
+              {(analysis.headings?.h1 || []).length > 0 && (
+                <div style={{ marginBottom: 18, padding: 12, background: '#f8fafc', borderRadius: 8, fontSize: '0.86rem' }}>
+                  <strong>H1:</strong> {analysis.headings.h1.join(' | ')}
+                </div>
+              )}
+
+              <h4 style={{ fontSize: '0.88rem', fontWeight: 700, marginBottom: 10 }}>Top Keywords ({seo.wordCount || 0} total words)</h4>
+              {(seo.topKeywords || []).length === 0 ? (
+                <p style={{ fontSize: '0.85rem', color: '#94a3b8' }}>No keyword density data available.</p>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  {seo.topKeywords.slice(0, 8).map((kw) => (
+                    <div key={kw.word} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: '0.83rem' }}>
+                      <span className="mono" style={{ width: 110, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis' }}>{kw.word}</span>
+                      <div style={{ flex: 1, height: 8, background: '#e2e8f0', borderRadius: 4, overflow: 'hidden' }}>
+                        <div style={{ width: `${Math.min(100, kw.density * 14)}%`, height: '100%', background: 'var(--brand)' }} />
+                      </div>
+                      <span style={{ width: 70, textAlign: 'right', color: '#64748b' }}>{kw.count} ({kw.density}%)</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB: SECURITY */}
+      {activeTab === 'security' && (
+        <div className="grid-2">
+          <div className="card" style={{ padding: 24 }}>
+            <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: 10 }}>HTTP Security Headers</h3>
+            <CheckRow label="Strict-Transport-Security (HSTS)" ok={Boolean(sh.strictTransportSecurity)} />
+            <CheckRow label="Content-Security-Policy (CSP)" ok={Boolean(sh.contentSecurityPolicy)} />
+            <CheckRow label="X-Frame-Options" ok={Boolean(sh.xFrameOptions)} />
+            <CheckRow label="X-Content-Type-Options" ok={Boolean(sh.xContentTypeOptions)} />
+            <CheckRow label="Referrer-Policy" ok={Boolean(sh.referrerPolicy)} />
+            <CheckRow label="Permissions-Policy" ok={Boolean(sh.permissionsPolicy)} />
+            <CheckRow label="Cross-Origin-Opener-Policy" ok={Boolean(sh.crossOriginOpenerPolicy)} />
+            <CheckRow label="X-XSS-Protection (legacy)" ok={Boolean(sh.xXSSProtection)} />
+          </div>
+
+          <div className="card" style={{ padding: 24 }}>
+            <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: 10 }}>SSL, Cookies &amp; Risk Checks</h3>
+            <CheckRow label="HTTPS Enforced" ok={Boolean(sec.isHTTPS)} />
+            <CheckRow label="Valid SSL Certificate" ok={Boolean(sec.hasSSL)} value={sec.sslDaysRemaining ? `${sec.sslDaysRemaining} days left` : ''} />
+            <CheckRow label="Mixed Content Free" ok={(sec.mixedContentCount || 0) === 0} value={`${sec.mixedContentCount || 0} found`} okText="Clean" failText="Risk" />
+            <CheckRow label="Secure Form Actions" ok={(sec.insecureFormsCount || 0) === 0} value={`${sec.insecureFormsCount || 0} insecure`} okText="Clean" failText="Risk" />
+            <CheckRow label="Safe target=_blank Links" ok={(sec.unsafeTargetBlankCount || 0) === 0} value={`${sec.unsafeTargetBlankCount || 0} unsafe`} okText="Clean" failText="Warn" />
+            <CheckRow label="No Exposed Server Headers" ok={(sec.exposedHeaders || []).length === 0} value={(sec.exposedHeaders || []).join(', ')} okText="Clean" failText="Exposed" />
+            {sec.cookieAudit && (
+              <div style={{ marginTop: 16, padding: 14, background: '#f8fafc', borderRadius: 10, fontSize: '0.84rem' }}>
+                <strong>Cookie Audit ({sec.cookieAudit.total} cookies):</strong>{' '}
+                Secure: {sec.cookieAudit.secureCount} · HttpOnly: {sec.cookieAudit.httpOnlyCount} · SameSite: {sec.cookieAudit.sameSiteCount}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB: PERFORMANCE */}
+      {activeTab === 'performance' && (
+        <div className="card" style={{ padding: 24 }}>
+          <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: 14 }}>Performance Diagnostics</h3>
+          <div className="grid-4" style={{ marginBottom: 20 }}>
+            <div style={{ padding: 16, background: '#f8fafc', borderRadius: 10 }}>
+              <div style={{ fontSize: '0.76rem', color: '#64748b', fontWeight: 600 }}>Response Time</div>
+              <div style={{ fontSize: '1.35rem', fontWeight: 800, marginTop: 2 }}>{analysis.responseTime}ms</div>
+              <span className={`badge ${perf.rating === 'fast' ? 'badge-success' : perf.rating === 'moderate' ? 'badge-warning' : 'badge-danger'}`} style={{ marginTop: 6, textTransform: 'capitalize' }}>
+                {perf.rating || 'measured'}
+              </span>
+            </div>
+            <div style={{ padding: 16, background: '#f8fafc', borderRadius: 10 }}>
+              <div style={{ fontSize: '0.76rem', color: '#64748b', fontWeight: 600 }}>HTML Size</div>
+              <div style={{ fontSize: '1.35rem', fontWeight: 800, marginTop: 2 }}>{perf.htmlSizeKB || 0} KB</div>
+            </div>
+            <div style={{ padding: 16, background: '#f8fafc', borderRadius: 10 }}>
+              <div style={{ fontSize: '0.76rem', color: '#64748b', fontWeight: 600 }}>DOM Nodes</div>
+              <div style={{ fontSize: '1.35rem', fontWeight: 800, marginTop: 2 }}>{perf.domNodeCount || 0}</div>
+            </div>
+            <div style={{ padding: 16, background: '#f8fafc', borderRadius: 10 }}>
+              <div style={{ fontSize: '0.76rem', color: '#64748b', fontWeight: 600 }}>Render-Blocking JS</div>
+              <div style={{ fontSize: '1.35rem', fontWeight: 800, marginTop: 2 }}>{perf.renderBlockingScripts || 0}</div>
+            </div>
+          </div>
+
+          <CheckRow label="Text Compression (Gzip/Brotli)" ok={Boolean(perf.isCompressed)} value={perf.compressionType} />
+          <CheckRow label="Browser Caching (Cache-Control)" ok={Boolean(perf.cacheEnabled)} value={analysis.httpHeaders?.cacheControl} />
+          <CheckRow label="ETag Header Present" ok={Boolean(perf.hasETag)} />
+          <CheckRow label="Preconnect Hints" ok={(perf.resourceHints?.preconnect || 0) > 0} value={`${perf.resourceHints?.preconnect || 0}`} />
+          <CheckRow label="Preload Hints" ok={(perf.resourceHints?.preload || 0) > 0} value={`${perf.resourceHints?.preload || 0}`} />
+          <CheckRow label="DNS-Prefetch Hints" ok={(perf.resourceHints?.dnsPrefetch || 0) > 0} value={`${perf.resourceHints?.dnsPrefetch || 0}`} />
+        </div>
+      )}
+
+      {/* TAB: ASSETS & TECH */}
+      {activeTab === 'assets' && (
+        <div className="grid-2">
+          <div className="card" style={{ padding: 24 }}>
+            <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: 12 }}>Detected Technologies</h3>
+            {(analysis.technologies || []).length > 0 ? (
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 20 }}>
+                {analysis.technologies.map((tech) => (
+                  <span key={tech} className="badge badge-brand" style={{ fontSize: '0.82rem', padding: '5px 12px' }}>{tech}</span>
+                ))}
+              </div>
+            ) : (
+              <p style={{ color: '#94a3b8', fontSize: '0.86rem', marginBottom: 20 }}>No specific technologies fingerprinted.</p>
+            )}
+
+            <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: 10 }}>Server &amp; Domain Info</h3>
+            <div style={{ fontSize: '0.88rem', color: '#334155', display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div><strong>IP Address:</strong> <span className="mono">{analysis.serverInfo?.ipAddress || 'N/A'}</span></div>
+              <div><strong>Server:</strong> {analysis.serverInfo?.serverType || 'Unknown'}</div>
+              <div><strong>Hosting:</strong> {analysis.serverInfo?.hosting || 'Unknown'}</div>
+              <div><strong>Cloud / CDN:</strong> {[analysis.serverInfo?.cloudProvider, analysis.serverInfo?.cdn].filter(Boolean).join(' · ') || 'None detected'}</div>
+              {analysis.domainInfo?.registrar && <div><strong>Registrar:</strong> {analysis.domainInfo.registrar}</div>}
+              {analysis.domainInfo?.expirationDate && <div><strong>Domain Expires:</strong> {analysis.domainInfo.expirationDate}</div>}
+            </div>
+          </div>
+
+          <div className="card" style={{ padding: 24 }}>
+            <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: 10 }}>Links, Images &amp; Contact</h3>
+            <div style={{ fontSize: '0.88rem', color: '#334155', display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 18 }}>
+              <div><strong>Images:</strong> {analysis.imageDetails?.total || 0} total ({analysis.imageDetails?.withAlt || 0} with alt, {analysis.imageDetails?.withoutAlt || 0} missing, {analysis.imageDetails?.altCoveragePercent ?? 100}% coverage)</div>
+              <div><strong>Links:</strong> {seo.linkDetails?.total || analysis.links?.length || 0} total ({seo.linkDetails?.internal || 0} internal, {seo.linkDetails?.external || 0} external, {seo.linkDetails?.nofollow || 0} nofollow)</div>
+              <div><strong>External Resources:</strong> {analysis.externalResourceDetails?.totalExternal || 0} ({analysis.externalResourceDetails?.scriptCount || 0} scripts, {analysis.externalResourceDetails?.stylesheetCount || 0} CSS, {analysis.externalResourceDetails?.fontCount || 0} fonts)</div>
+            </div>
+
+            {(analysis.contactInfo?.email?.length > 0 || analysis.contactInfo?.phone?.length > 0) && (
+              <div style={{ padding: 12, background: '#f8fafc', borderRadius: 8, fontSize: '0.84rem', marginBottom: 14 }}>
+                {analysis.contactInfo.email?.length > 0 && <div><strong>Emails:</strong> {analysis.contactInfo.email.join(', ')}</div>}
+                {analysis.contactInfo.phone?.length > 0 && <div><strong>Phones:</strong> {analysis.contactInfo.phone.join(', ')}</div>}
+              </div>
+            )}
+
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {Object.entries(analysis.socialMedia || {}).filter(([, v]) => Boolean(v)).map(([platform, link]) => (
+                <a key={platform} href={link} target="_blank" rel="noopener noreferrer" className="badge badge-info" style={{ textTransform: 'capitalize' }}>
+                  {platform} ↗
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB: RAW HEADERS */}
+      {activeTab === 'headers' && (
+        <div className="card" style={{ padding: 24, overflowX: 'auto' }}>
+          <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: 14 }}>HTTP Response Headers</h3>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.83rem' }}>
+            <thead>
+              <tr style={{ textAlign: 'left', borderBottom: '2px solid var(--border)' }}>
+                <th style={{ padding: '8px 12px', color: '#64748b' }}>Header</th>
+                <th style={{ padding: '8px 12px', color: '#64748b' }}>Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(rawHeaders).map(([key, val]) => (
+                <tr key={key} style={{ borderBottom: '1px solid var(--border)' }}>
+                  <td className="mono" style={{ padding: '8px 12px', fontWeight: 600, color: '#0f172a', whiteSpace: 'nowrap' }}>{key}</td>
+                  <td className="mono" style={{ padding: '8px 12px', color: '#475569', wordBreak: 'break-all' }}>
+                    {Array.isArray(val) ? val.join('; ') : String(val)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 };

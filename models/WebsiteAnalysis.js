@@ -1,405 +1,29 @@
-// // const mongoose = require('mongoose');
-
-// // const websiteAnalysisSchema = new mongoose.Schema({
-// //   // Basic Info
-// //   url: {
-// //     type: String,
-// //     required: [true, 'Please provide a URL'],
-// //     trim: true
-// //   },
-// //   title: { type: String, default: '' },
-// //   description: { type: String, default: '' },
-// //   keywords: { type: String, default: '' },
-// //   author: { type: String, default: '' },
-
-// //   // Open Graph Meta
-// //   ogTitle: { type: String, default: '' },
-// //   ogDescription: { type: String, default: '' },
-// //   ogImage: { type: String, default: '' },
-
-// //   // Favicon
-// //   favicon: { type: String, default: '' },
-
-// //   // Links & Images
-// //   links: [String],
-// //   images: [
-// //     {
-// //       src: String,
-// //       alt: String,
-// //       width: String,
-// //       height: String
-// //     }
-// //   ],
-
-// //   imageDetails: {
-// //     total: { type: Number, default: 0 },
-// //     withAlt: { type: Number, default: 0 },
-// //     withoutAlt: { type: Number, default: 0 },
-// //     external: { type: Number, default: 0 },
-// //     internal: { type: Number, default: 0 },
-// //     formats: {
-// //       type: Map,
-// //       of: Number,
-// //       default: {}
-// //     }
-// //   },
-
-// //   // Headings
-// //   headings: {
-// //     h1: [String],
-// //     h2: [String],
-// //     h3: [String],
-    
-// //   },
-// //   paragrphs:{    
-// //     p:[String]
-// //   },
-
-// //   technologies: [String],
-
-// //   // Server & Response Info
-// //   responseTime: { type: Number, default: 0 },
-// //   statusCode: { type: Number, default: 0 },
-
-// //   // Domain & Registration Info
-// //   domainInfo: {
-// //     registrar: String,
-// //     registrationDate: String,
-// //     expirationDate: String,
-// //     updatedDate: String,
-// //     nameServers: [String],
-// //     registrantCountry: String,
-// //     registrantOrg: String,
-// //     status: [String]
-// //   },
-
-// //   // Hosting & Server Info
-// //   serverInfo: {
-// //     ipAddress: String,
-// //     serverType: String,
-// //     hosting: String,
-// //     location: String,
-// //     cloudProvider: String,
-// //     cdn: String
-// //   },
-
-// //   // Security Info
-// //   security: {
-// //     hasSSL: Boolean,
-// //     sslIssuer: String,
-// //     sslValidFrom: String,
-// //     sslValidTo: String,
-// //     sslDaysRemaining: Number,
-// //     hasHTTPS: Boolean,
-// //     securityHeaders: {
-// //       strictTransportSecurity: Boolean,
-// //       contentSecurityPolicy: Boolean,
-// //       xFrameOptions: Boolean,
-// //       xContentTypeOptions: Boolean,
-// //       xXSSProtection: Boolean
-// //     },
-// //     mixedContent: Boolean,
-// //     insecureForms: Boolean
-// //   },
-
-// //   // Performance & SEO
-// //   performance: {
-// //     loadTime: Number,
-// //     pageSize: Number,
-// //     numberOfRequests: Number,
-// //     compressionEnabled: Boolean,
-// //     cacheEnabled: Boolean
-// //   },
-
-// //   seo: {
-// //     hasRobotsTxt: Boolean,
-// //     hasSitemap: Boolean,
-// //     metaRobotsIndex: Boolean,
-// //     canonicalUrl: String,
-// //     structuredData: Boolean,
-// //     mobileResponsive: Boolean,
-// //     pageSpeed: String
-// //   },
-
-// //   // Issues
-// //   issues: [
-// //     {
-// //       type: {
-// //         type: String,
-// //         enum: ['critical', 'warning', 'info']
-// //       },
-// //       category: String,
-// //       message: String
-// //     }
-// //   ],
-
-// //   // Social Media
-// //   socialMedia: {
-// //     facebook: String,
-// //     twitter: String,
-// //     instagram: String,
-// //     linkedin: String,
-// //     youtube: String
-// //   },
-
-// //   // Contact Info
-// //   contactInfo: {
-// //     email: [String],
-// //     phone: [String],
-// //     address: String
-// //   },
-
-// //   analyzedBy: {
-// //     type: mongoose.Schema.Types.ObjectId,
-// //     ref: 'User',
-// //     required: true
-// //   },
-
-// //   createdAt: {
-// //     type: Date,
-// //     default: Date.now
-// //   }
-// // });
-
-// // // Optional: Add index for faster searching by URL
-// // websiteAnalysisSchema.index({ url: 1 });
-
-// // // Optional: Automatically remove empty fields on save
-// // websiteAnalysisSchema.set('toJSON', {
-// //   transform: (_, ret) => {
-// //     Object.keys(ret).forEach(key => {
-// //       if (ret[key] === null || ret[key] === undefined || ret[key] === '') {
-// //         delete ret[key];
-// //       }
-// //     });
-// //     return ret;
-// //   }
-// // });
-
-// // module.exports = mongoose.model('WebsiteAnalysis', websiteAnalysisSchema);
-
-
-// // models/WebsiteAnalysis.js
-// const mongoose = require('mongoose');
-
-// const websiteAnalysisSchema = new mongoose.Schema({
-//   url: { type: String, required: true },
-//   title: String,
-//   description: String,
-//   keywords: String,
-//   author: String,
-//   favicon: String,
-  
-//   // Links
-//   links: [String],
-  
-//   // UPDATED: Complete image data
-//   images: [{
-//     src: String,
-//     alt: String,
-//     type: String // 'standard', 'lazy', 'css', 'picture', 'svg'
-//   }],
-//   imageDetails: {
-//     total: Number,
-//     withAlt: Number,
-//     withoutAlt: Number,
-//     external: Number,
-//     internal: Number,
-//     formats: mongoose.Schema.Types.Mixed,
-//     lazyLoaded: Number,
-//     cssBackgrounds: Number,
-//     pictureElements: Number
-//   },
-  
-//   // NEW: Complete paragraph data
-//   paragraphs: [{
-//     text: String,
-//     wordCount: Number,
-//     charCount: Number
-//   }],
-//   paragraphDetails: {
-//     total: Number,
-//     totalWords: Number,
-//     totalChars: Number,
-//     averageWordCount: Number,
-//     averageCharCount: Number,
-//     longestParagraph: Number,
-//     shortestParagraph: Number
-//   },
-  
-//   // NEW: External resources
-//   externalResources: {
-//     scripts: [{
-//       url: String,
-//       cdn: String,
-//       async: Boolean,
-//       defer: Boolean
-//     }],
-//     stylesheets: [{
-//       url: String,
-//       cdn: String,
-//       media: String
-//     }],
-//     fonts: [{
-//       url: String,
-//       cdn: String
-//     }],
-//     videos: [{
-//       url: String,
-//       type: String
-//     }],
-//     iframes: [{
-//       url: String,
-//       width: String,
-//       height: String
-//     }],
-//     apis: [String]
-//   },
-//   externalResourceDetails: {
-//     totalExternal: Number,
-//     scriptCount: Number,
-//     stylesheetCount: Number,
-//     fontCount: Number,
-//     videoCount: Number,
-//     iframeCount: Number,
-//     cdnProviders: mongoose.Schema.Types.Mixed
-//   },
-  
-//   // Headings
-//   headings: {
-//     h1: [String],
-//     h2: [String],
-//     h3: [String]
-//   },
-  
-//   // Technologies
-//   technologies: [String],
-  
-//   // Performance
-//   responseTime: Number,
-//   statusCode: Number,
-  
-//   // NEW: HTTP Response Headers
-//   httpHeaders: {
-//     server: String,
-//     contentType: String,
-//     contentLength: String,
-//     connection: String,
-//     cacheControl: String,
-//     etag: String,
-//     vary: String,
-//     xPoweredBy: String,
-//     xNextjsCache: String,
-//     xNextjsPrerender: String,
-//     xNextjsStaleTime: String,
-//     date: String,
-//     contentEncoding: String,
-//     transferEncoding: String,
-//     setCookie: [String],
-//     allHeaders: mongoose.Schema.Types.Mixed // Stores all headers
-//   },
-  
-//   // Domain Info
-//   domainInfo: {
-//     registrar: String,
-//     registrationDate: String,
-//     expirationDate: String,
-//     updatedDate: String,
-//     nameServers: [String],
-//     registrantCountry: String,
-//     registrantOrg: String,
-//     status: [String]
-//   },
-  
-//   // Server Info
-//   serverInfo: {
-//     ipAddress: String,
-//     serverType: String,
-//     hosting: String,
-//     cloudProvider: String,
-//     cdn: String
-//   },
-  
-//   // Security
-//   security: {
-//     hasSSL: Boolean,
-//     sslIssuer: String,
-//     sslValidFrom: String,
-//     sslValidTo: String,
-//     sslDaysRemaining: Number,
-//     securityHeaders: {
-//       strictTransportSecurity: Boolean,
-//       contentSecurityPolicy: Boolean,
-//       xFrameOptions: Boolean,
-//       xContentTypeOptions: Boolean,
-//       xXSSProtection: Boolean
-//     }
-//   },
-  
-//   // SEO
-//   seo: {
-//     hasRobotsTxt: Boolean,
-//     hasSitemap: Boolean,
-//     canonicalUrl: String
-//   },
-  
-//   // Social Media
-//   socialMedia: {
-//     facebook: String,
-//     twitter: String,
-//     instagram: String,
-//     linkedin: String,
-//     youtube: String
-//   },
-  
-//   // Contact Info
-//   contactInfo: {
-//     email: [String],
-//     phone: [String]
-//   },
-  
-//   // Issues
-//   issues: [{
-//     type: String, // 'critical', 'warning', 'info'
-//     category: String,
-//     message: String
-//   }],
-  
-//   // Meta
-//   analyzedBy: {
-//     type: mongoose.Schema.Types.ObjectId,
-//     ref: 'User',
-//     required: true
-//   }
-// }, {
-//   timestamps: true
-// });
-
-// // Index for faster queries
-// websiteAnalysisSchema.index({ url: 1 });
-// websiteAnalysisSchema.index({ analyzedBy: 1 });
-// websiteAnalysisSchema.index({ createdAt: -1 });
-
-// module.exports = mongoose.model('WebsiteAnalysis', websiteAnalysisSchema);
-
-
-// models/WebsiteAnalysis.js
-
 const mongoose = require('mongoose');
 
 const websiteAnalysisSchema = new mongoose.Schema({
   // Basic Info
-  url: { type: String, required: true, trim: true, lowercase: true },
+  url: { type: String, required: true, trim: true },
+  finalUrl: { type: String, default: '' },
   title: { type: String, default: '' },
   description: { type: String, default: '' },
   keywords: { type: String, default: '' },
   author: { type: String, default: '' },
   favicon: { type: String, default: '' },
 
+  // Health Scores (0-100)
+  scores: {
+    overall: { type: Number, default: 0 },
+    seo: { type: Number, default: 0 },
+    security: { type: Number, default: 0 },
+    performance: { type: Number, default: 0 },
+    accessibility: { type: Number, default: 0 },
+    grade: { type: String, default: 'C' }
+  },
+
   // Links
   links: [{ type: String }],
 
-  // Images (Complete Details)
+  // Images
   images: [{
     src: { type: String, required: true },
     alt: { type: String, default: '' },
@@ -409,15 +33,17 @@ const websiteAnalysisSchema = new mongoose.Schema({
     total: { type: Number, default: 0 },
     withAlt: { type: Number, default: 0 },
     withoutAlt: { type: Number, default: 0 },
+    altCoveragePercent: { type: Number, default: 100 },
     external: { type: Number, default: 0 },
     internal: { type: Number, default: 0 },
+    modernFormatCount: { type: Number, default: 0 },
     formats: { type: Map, of: Number, default: {} },
     lazyLoaded: { type: Number, default: 0 },
     cssBackgrounds: { type: Number, default: 0 },
     pictureElements: { type: Number, default: 0 }
   },
 
-  // Paragraphs
+  // Paragraphs & Content
   paragraphs: [{
     text: String,
     wordCount: Number,
@@ -451,8 +77,8 @@ const websiteAnalysisSchema = new mongoose.Schema({
       cdn: String
     }],
     videos: [{
-      url: String,
-      type: String
+      url: { type: String },
+      type: { type: String }
     }],
     iframes: [{
       url: String,
@@ -475,7 +101,10 @@ const websiteAnalysisSchema = new mongoose.Schema({
   headings: {
     h1: [String],
     h2: [String],
-    h3: [String]
+    h3: [String],
+    h4Count: { type: Number, default: 0 },
+    h5Count: { type: Number, default: 0 },
+    h6Count: { type: Number, default: 0 }
   },
 
   // Technologies
@@ -484,6 +113,24 @@ const websiteAnalysisSchema = new mongoose.Schema({
   // Performance
   responseTime: { type: Number, default: 0 },
   statusCode: { type: Number, default: 0 },
+  performance: {
+    rating: { type: String, enum: ['fast', 'moderate', 'slow'], default: 'moderate' },
+    htmlSizeBytes: { type: Number, default: 0 },
+    htmlSizeKB: { type: Number, default: 0 },
+    isCompressed: { type: Boolean, default: false },
+    compressionType: { type: String, default: '' },
+    cacheEnabled: { type: Boolean, default: false },
+    hasETag: { type: Boolean, default: false },
+    renderBlockingScripts: { type: Number, default: 0 },
+    inlineStyleCount: { type: Number, default: 0 },
+    inlineScriptCount: { type: Number, default: 0 },
+    domNodeCount: { type: Number, default: 0 },
+    resourceHints: {
+      preconnect: { type: Number, default: 0 },
+      preload: { type: Number, default: 0 },
+      dnsPrefetch: { type: Number, default: 0 }
+    }
+  },
 
   // HTTP Headers
   httpHeaders: {
@@ -517,6 +164,7 @@ const websiteAnalysisSchema = new mongoose.Schema({
   // Server Info
   serverInfo: {
     ipAddress: String,
+    allIPs: [String],
     serverType: String,
     hosting: String,
     cloudProvider: String,
@@ -526,6 +174,7 @@ const websiteAnalysisSchema = new mongoose.Schema({
   // Security
   security: {
     hasSSL: { type: Boolean, default: false },
+    isHTTPS: { type: Boolean, default: false },
     sslIssuer: String,
     sslValidFrom: String,
     sslValidTo: String,
@@ -535,15 +184,85 @@ const websiteAnalysisSchema = new mongoose.Schema({
       contentSecurityPolicy: Boolean,
       xFrameOptions: Boolean,
       xContentTypeOptions: Boolean,
-      xXSSProtection: Boolean
-    }
+      xXSSProtection: Boolean,
+      referrerPolicy: Boolean,
+      permissionsPolicy: Boolean,
+      crossOriginOpenerPolicy: Boolean
+    },
+    exposedHeaders: [String],
+    cookieAudit: {
+      total: { type: Number, default: 0 },
+      secureCount: { type: Number, default: 0 },
+      httpOnlyCount: { type: Number, default: 0 },
+      sameSiteCount: { type: Number, default: 0 }
+    },
+    mixedContentCount: { type: Number, default: 0 },
+    insecureFormsCount: { type: Number, default: 0 },
+    unsafeTargetBlankCount: { type: Number, default: 0 }
   },
 
   // SEO
   seo: {
     hasRobotsTxt: Boolean,
+    robotsTxtInfo: {
+      hasSitemapDirective: Boolean,
+      disallowCount: { type: Number, default: 0 },
+      sizeBytes: { type: Number, default: 0 }
+    },
     hasSitemap: Boolean,
-    canonicalUrl: String
+    sitemapUrlCount: { type: Number, default: 0 },
+    canonicalUrl: String,
+    canonicalMatches: Boolean,
+    metaRobots: String,
+    isIndexable: { type: Boolean, default: true },
+    viewport: String,
+    language: String,
+    charset: String,
+    hreflangs: [{
+      lang: String,
+      href: String
+    }],
+    openGraph: {
+      title: { type: String },
+      description: { type: String },
+      image: { type: String },
+      type: { type: String },
+      url: { type: String },
+      siteName: { type: String }
+    },
+    twitterCard: {
+      card: String,
+      title: String,
+      description: String,
+      image: String,
+      site: String
+    },
+    structuredData: {
+      present: { type: Boolean, default: false },
+      count: { type: Number, default: 0 },
+      types: [String]
+    },
+    wordCount: { type: Number, default: 0 },
+    readingTimeMinutes: { type: Number, default: 0 },
+    topKeywords: [{
+      word: String,
+      count: Number,
+      density: Number
+    }],
+    linkDetails: {
+      total: { type: Number, default: 0 },
+      internal: { type: Number, default: 0 },
+      external: { type: Number, default: 0 },
+      nofollow: { type: Number, default: 0 },
+      empty: { type: Number, default: 0 }
+    },
+    headingAudit: {
+      h1Count: { type: Number, default: 0 },
+      h2Count: { type: Number, default: 0 },
+      h3Count: { type: Number, default: 0 },
+      hasSingleH1: { type: Boolean, default: false },
+      skippedLevels: { type: Boolean, default: false }
+    }
   },
 
   // Social Media
@@ -561,35 +280,35 @@ const websiteAnalysisSchema = new mongoose.Schema({
     phone: [String]
   },
 
-  // Issues
+  // Actionable Issues & Recommendations
   issues: [{
     type: { type: String, enum: ['critical', 'warning', 'info'] },
     category: String,
-    message: String
+    title: String,
+    message: String,
+    recommendation: String,
+    impact: { type: String, enum: ['high', 'medium', 'low'], default: 'medium' }
   }],
 
-  // Analyzer
+  // Analyzer Metadata
   analyzedBy: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
     required: true
-  }
+  },
+  analysisDurationMs: { type: Number, default: 0 }
 
 }, { timestamps: true });
 
-// Indexes
+// Indexes for fast lookups & dashboard queries
+websiteAnalysisSchema.index({ analyzedBy: 1, createdAt: -1 });
 websiteAnalysisSchema.index({ url: 1 });
-websiteAnalysisSchema.index({ analyzedBy: 1 });
-websiteAnalysisSchema.index({ createdAt: -1 });
+websiteAnalysisSchema.index({ 'scores.overall': -1 });
 
-// Remove empty fields before sending JSON
+// Clean empty top-level values without dropping falsy booleans or 0 numbers
 websiteAnalysisSchema.set('toJSON', {
   transform: (_, ret) => {
-    Object.keys(ret).forEach(key => {
-      if (ret[key] === null || ret[key] === undefined || ret[key] === '') {
-        delete ret[key];
-      }
-    });
+    delete ret.__v;
     return ret;
   }
 });
