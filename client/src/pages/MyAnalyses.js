@@ -46,7 +46,7 @@ const MyAnalyses = () => {
       const blobUrl = window.URL.createObjectURL(new Blob([response.data], { type: 'text/csv' }));
       const a = document.createElement('a');
       a.href = blobUrl;
-      a.download = 'sitepulse_analyses.csv';
+      a.download = 'webcheck_pro_analyses.csv';
       document.body.appendChild(a);
       a.click();
       a.remove();

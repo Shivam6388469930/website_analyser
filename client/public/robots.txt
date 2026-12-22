@@ -4,4 +4,4 @@ Disallow: /my-analyses
 Disallow: /analysis/
 Disallow: /api/
 
-Sitemap: https://sitepulse.app/sitemap.xml
+Sitemap: https://webcheck.aginnovations.online/sitemap.xml

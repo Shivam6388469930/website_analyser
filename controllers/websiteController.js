@@ -1441,7 +1441,7 @@ const exportMyAnalysesCSV = async (req, res) => {
     const parser = new Parser();
     const csv = rows.length ? parser.parse(rows) : 'url,title,overallScore\n';
     res.header('Content-Type', 'text/csv');
-    res.attachment('sitepulse_analyses.csv');
+    res.attachment('webcheck_pro_analyses.csv');
     res.send(csv);
   } catch (error) {
     res.status(500).json({ message: 'Failed to export CSV' });
@@ -1479,7 +1479,7 @@ const exportAnalysisJSON = async (req, res) => {
     }
     const safeHost = analysis.url.replace(/^https?:\/\//, '').replace(/[^a-zA-Z0-9.-]/g, '_').slice(0, 40);
     res.header('Content-Type', 'application/json');
-    res.attachment(`sitepulse_${safeHost}.json`);
+    res.attachment(`webcheck_pro_${safeHost}.json`);
     res.send(JSON.stringify(analysis, null, 2));
   } catch (error) {
     res.status(400).json({ message: 'Invalid analysis ID' });

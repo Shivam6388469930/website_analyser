@@ -127,7 +127,7 @@ app.use('/api/websites', websiteRoutes);
 // Root Route
 app.get('/', (req, res) => {
   res.json({
-    name: 'SitePulse API',
+    name: 'WebCheck Pro API',
     version: '2.0.0',
     status: 'running',
     health: '/api/health'

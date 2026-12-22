@@ -70,7 +70,7 @@ const Home = () => {
           >
             <div>
               <span className="badge badge-brand" style={{ marginBottom: 18, padding: '5px 12px' }}>
-                ✨ SitePulse v2.0 — Built for modern teams
+                ✨ WebCheck Pro — Built for modern teams
               </span>
               <h1
                 style={{

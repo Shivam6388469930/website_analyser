@@ -55,7 +55,7 @@ const AnalysisDetail = () => {
       const url = window.URL.createObjectURL(new Blob([response.data], { type: 'application/json' }));
       const a = document.createElement('a');
       a.href = url;
-      a.download = `sitepulse_report_${id}.json`;
+      a.download = `webcheck_pro_report_${id}.json`;
       document.body.appendChild(a);
       a.click();
       a.remove();

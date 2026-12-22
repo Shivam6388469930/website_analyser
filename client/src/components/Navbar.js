@@ -21,7 +21,7 @@ const Navbar = () => {
       <div className="sp-nav-inner">
         <Link to="/" className="sp-brand" onClick={() => setMenuOpen(false)}>
           <span className="sp-brand-icon" aria-hidden="true">⚡</span>
-          <span>SitePulse</span>
+          <span>WebCheck Pro</span>
         </Link>
 
         <button

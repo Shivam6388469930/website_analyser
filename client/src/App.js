@@ -17,7 +17,7 @@ const AnalysisDetail = lazy(() => import('./pages/AnalysisDetail'));
 const PageLoader = () => (
   <div className="sp-loader-wrap">
     <div className="sp-spinner" />
-    <span>Loading SitePulse...</span>
+    <span>Loading WebCheck Pro...</span>
   </div>
 );
 
@@ -45,7 +45,7 @@ function App() {
           <footer className="sp-footer">
             <div className="container" style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
               <div>
-                <strong style={{ color: '#0f172a' }}>SitePulse</strong> — Website Analyzer, SEO Audit &amp; Security Scanner
+                <strong style={{ color: '#0f172a' }}>WebCheck Pro</strong> — Website Analyzer, SEO Audit &amp; Security Scanner
               </div>
               <div>Built for fast, actionable website intelligence.</div>
             </div>
