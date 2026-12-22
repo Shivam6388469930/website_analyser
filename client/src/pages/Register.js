@@ -34,11 +34,7 @@ const Register = () => {
         password: formData.password
       });
       login(data);
-<<<<<<< HEAD
       navigate('/analyze');
-=======
-      navigate('/');
->>>>>>> cf7e5d28d6c3b6b6bc7a37c7c09fee921121c2de
     } catch (err) {
       setError(getErrorMessage(err, 'Registration failed. Please try again.'));
     } finally {
@@ -178,32 +174,5 @@ const Register = () => {
   );
 };
 
-<<<<<<< HEAD
-=======
-// Helper functions for password strength
-const getPasswordStrength = (password) => {
-  if (!password) return 'none';
-  let strength = 0;
-  if (password.length >= 6) strength++;
-  if (password.length >= 8) strength++;
-  if (/(?=.*[A-Z])/.test(password)) strength++;
-  if (/(?=.*[0-9])/.test(password)) strength++;
-  if (/(?=.*[!@#$%^&*])/.test(password)) strength++;
-  
-  if (strength <= 2) return 'weak';
-  if (strength <= 4) return 'medium';
-  return 'strong';
-};
 
-const getPasswordStrengthText = (password) => {
-  const strength = getPasswordStrength(password);
-  switch(strength) {
-    case 'weak': return 'Weak';
-    case 'medium': return 'Medium';
-    case 'strong': return 'Strong';
-    default: return '';
-  }
-};
-
->>>>>>> cf7e5d28d6c3b6b6bc7a37c7c09fee921121c2de
 export default Register;
