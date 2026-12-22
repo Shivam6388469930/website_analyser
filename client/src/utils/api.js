@@ -1,6 +1,10 @@
 import axios from 'axios';
 
-const API_BASE_URL = (process.env.REACT_APP_API_URL || '').replace(/\/$/, '');
+const DEFAULT_PROD_API = 'https://website-analyser-1.onrender.com';
+const API_BASE_URL = (
+  process.env.REACT_APP_API_URL ||
+  (process.env.NODE_ENV === 'production' ? DEFAULT_PROD_API : '')
+).replace(/\/$/, '');
 
 const api = axios.create({
   baseURL: API_BASE_URL,
