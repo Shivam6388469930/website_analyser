@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
 
@@ -13,6 +14,10 @@ const generateToken = (id) => {
 // @access  Public
 const registerUser = async (req, res) => {
   try {
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(503).json({ message: 'Database is not connected. Please ensure MongoDB is running.' });
+    }
+
     const { name, email, password } = req.body || {};
 
     if (!name || typeof name !== 'string' || name.trim().length < 2) {
@@ -49,11 +54,15 @@ const registerUser = async (req, res) => {
       token: generateToken(user._id)
     });
   } catch (error) {
+    console.error('Register error:', error.message);
+    if (error.code === 11000) {
+      return res.status(409).json({ message: 'An account with this email already exists' });
+    }
     if (error.name === 'ValidationError') {
       const msg = Object.values(error.errors).map((e) => e.message).join(', ');
       return res.status(400).json({ message: msg });
     }
-    return res.status(500).json({ message: 'Registration failed. Please try again.' });
+    return res.status(500).json({ message: `Registration failed: ${error.message}` });
   }
 };
 
@@ -62,6 +71,10 @@ const registerUser = async (req, res) => {
 // @access  Public
 const loginUser = async (req, res) => {
   try {
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(503).json({ message: 'Database is not connected. Please ensure MongoDB is running.' });
+    }
+
     const { email, password } = req.body || {};
 
     if (!email || typeof email !== 'string' || !password || typeof password !== 'string') {
@@ -83,7 +96,8 @@ const loginUser = async (req, res) => {
 
     return res.status(401).json({ message: 'Invalid email or password' });
   } catch (error) {
-    return res.status(500).json({ message: 'Login failed. Please try again.' });
+    console.error('Login error:', error.message);
+    return res.status(500).json({ message: `Login failed: ${error.message}` });
   }
 };
 
